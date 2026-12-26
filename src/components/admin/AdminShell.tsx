@@ -49,6 +49,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     });
   }
 
+  // Cadre d'apercu (iframe) : rendu brut, sans coque admin ni theme, pour garder l'apparence reelle du profil public.
+  if (pathname.startsWith("/admin/preview-frame")) return <>{children}</>;
+
   const current = ALL_ITEMS.find((item) => isActive(pathname, item));
 
   return (

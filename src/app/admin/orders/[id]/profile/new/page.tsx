@@ -1,5 +1,6 @@
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { ProfileForm, type AdminProfileFormData } from "@/components/admin/ProfileForm";
+import type { AdminProfileFormData } from "@/components/admin/ProfileForm";
+import { ProfileFormV3 } from "@/components/admin/ProfileFormV3";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { createProfileFromOrderAction } from "../../../actions";
@@ -48,7 +49,7 @@ export default async function NewProfileFromOrderPage({ params }: NewProfileFrom
         title="Creer le profil AODI Card"
         description={`Commande ${order.orderNumber}. Les informations client sont deja reprises.`}
       />
-      <ProfileForm action={createProfileFromOrderAction.bind(null, order.id)} submitLabel="Creer et associer le profil" profile={profile} />
+      <ProfileFormV3 action={createProfileFromOrderAction.bind(null, order.id)} submitLabel="Creer et associer le profil" profile={profile} />
     </div>
   );
 }

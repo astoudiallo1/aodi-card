@@ -1,16 +1,16 @@
-﻿import { AdminHeader } from "@/components/admin/AdminHeader";
-import { ProfileForm } from "@/components/admin/ProfileForm";
+import { ProfileFormV3 } from "@/components/admin/ProfileFormV3";
 import { createProfileAction } from "../actions";
 
 export default function NewProfilePage() {
   return (
     <div>
-      <AdminHeader
-        eyebrow="Nouveau profil"
-        title="Creer un client"
-        description="Renseignez les informations du client. Le slug sera genere automatiquement depuis le nom affiche et restera stable ensuite."
-      />
-      <ProfileForm action={createProfileAction} submitLabel="Creer le profil" />
+      <section className="ad-intro">
+        <div>
+          <h1>Nouveau profil</h1>
+          <p>Creez un client et personnalisez son identite numerique. Le slug est genere automatiquement, puis reste stable.</p>
+        </div>
+      </section>
+      <ProfileFormV3 action={createProfileAction} submitLabel="Creer le profil" />
     </div>
   );
 }

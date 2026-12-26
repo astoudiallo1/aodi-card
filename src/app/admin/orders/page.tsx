@@ -1,106 +1,180 @@
-﻿import { AdminBadge } from "@/components/admin/AdminBadge";
-import { AdminHeader } from "@/components/admin/AdminHeader";
+import { AdminDialog } from "@/components/admin/AdminDialog";
+import { AutoSubmitForm } from "@/components/admin/AutoSubmitForm";
+import { Pager } from "@/components/admin/Pager";
+import { buildHref, PAGE_SIZE, parsePage } from "@/lib/admin-list";
 import { formatDate, formatMoney, orderStatusLabels, paymentStatusLabels } from "@/lib/admin-labels";
 import { prisma } from "@/lib/prisma";
-import type { OrderStatus, PaymentStatus } from "@prisma/client";
+import type { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
 import Link from "next/link";
+import { FiPlus, FiSearch } from "react-icons/fi";
 import { updateOrderStatusAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 type OrdersPageProps = {
-  searchParams: Promise<{ q?: string; status?: string; payment?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; payment?: string; sort?: string; page?: string }>;
 };
 
 const orderStatuses = Object.keys(orderStatusLabels) as OrderStatus[];
 const paymentStatuses = Object.keys(paymentStatusLabels) as PaymentStatus[];
 
-function validOrderStatus(value?: string): OrderStatus | undefined {
-  return orderStatuses.includes(value as OrderStatus) ? (value as OrderStatus) : undefined;
+function orderTag(status: OrderStatus) {
+  if (status === "DELIVERED") return "";
+  if (status === "CANCELLED") return "danger";
+  if (status === "NEW") return "pending";
+  return "info";
 }
 
-function validPaymentStatus(value?: string): PaymentStatus | undefined {
-  return paymentStatuses.includes(value as PaymentStatus) ? (value as PaymentStatus) : undefined;
+function paymentTag(status: PaymentStatus) {
+  if (status === "PAID") return "";
+  if (status === "REFUNDED") return "danger";
+  return "pending";
 }
 
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
-  const { q = "", status, payment, sort = "desc" } = await searchParams;
-  const query = q.trim();
-  const orderStatus = validOrderStatus(status);
-  const paymentStatus = validPaymentStatus(payment);
+  const raw = await searchParams;
+  const query = (raw.q ?? "").trim();
+  const orderStatus = orderStatuses.find((key) => key === raw.status);
+  const paymentStatus = paymentStatuses.find((key) => key === raw.payment);
+  const sort = raw.sort === "asc" ? "asc" : "desc";
+  const page = parsePage(raw.page);
 
-  const orders = await prisma.order.findMany({
-    where: {
-      ...(query
-        ? {
-            OR: [
-              { orderNumber: { contains: query, mode: "insensitive" } },
-              { customerName: { contains: query, mode: "insensitive" } },
-              { customerPhone: { contains: query, mode: "insensitive" } },
-              { companyName: { contains: query, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-      ...(orderStatus ? { orderStatus } : {}),
-      ...(paymentStatus ? { paymentStatus } : {}),
-    },
-    orderBy: { createdAt: sort === "asc" ? "asc" : "desc" },
-  });
+  const search: Prisma.OrderWhereInput = query
+    ? {
+        OR: [
+          { orderNumber: { contains: query, mode: "insensitive" } },
+          { customerName: { contains: query, mode: "insensitive" } },
+          { customerPhone: { contains: query, mode: "insensitive" } },
+          { customerEmail: { contains: query, mode: "insensitive" } },
+          { companyName: { contains: query, mode: "insensitive" } },
+        ],
+      }
+    : {};
+  const base: Prisma.OrderWhereInput = { ...search, ...(paymentStatus ? { paymentStatus } : {}) };
+  const where: Prisma.OrderWhereInput = { ...base, ...(orderStatus ? { orderStatus } : {}) };
+
+  const [orders, total, groups, all, paid, pending] = await Promise.all([
+    prisma.order.findMany({ where, orderBy: { createdAt: sort }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
+    prisma.order.count({ where }),
+    prisma.order.groupBy({ by: ["orderStatus"], where: base, _count: { _all: true } }),
+    prisma.order.count({ where: base }),
+    prisma.order.aggregate({ where: { paymentStatus: "PAID" }, _sum: { totalAmount: true } }),
+    prisma.order.aggregate({ where: { paymentStatus: { in: ["PENDING", "PARTIAL"] } }, _sum: { totalAmount: true }, _count: { _all: true } }),
+  ]);
+  const countOf = (key: OrderStatus) => groups.find((group) => group.orderStatus === key)?._count._all ?? 0;
+  const keep = { q: query, payment: paymentStatus, sort: sort === "asc" ? "asc" : undefined };
 
   return (
     <div>
-      <AdminHeader
-        title="Commandes"
-        description="Suivi commercial des commandes AODI Card, du paiement jusqu'a la livraison."
-        action={{ href: "/admin/orders/new", label: "Nouvelle commande" }}
-      />
-
-      <form className="mt-8 grid gap-3 rounded-lg border border-aodi-violet-100 bg-[#FBF8F1]/90 p-4 shadow-sm lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto]" action="/admin/orders">
-        <input name="q" defaultValue={query} placeholder="Recherche" className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm outline-none focus:border-aodi-gold" />
-        <select name="status" defaultValue={orderStatus ?? ""} className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm outline-none focus:border-aodi-gold">
-          <option value="">Tous statuts</option>
-          {orderStatuses.map((item) => <option key={item} value={item}>{orderStatusLabels[item]}</option>)}
-        </select>
-        <select name="payment" defaultValue={paymentStatus ?? ""} className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm outline-none focus:border-aodi-gold">
-          <option value="">Tous paiements</option>
-          {paymentStatuses.map((item) => <option key={item} value={item}>{paymentStatusLabels[item]}</option>)}
-        </select>
-        <select name="sort" defaultValue={sort === "asc" ? "asc" : "desc"} className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm outline-none focus:border-aodi-gold">
-          <option value="desc">Plus recentes</option>
-          <option value="asc">Plus anciennes</option>
-        </select>
-        <button className="rounded-lg bg-aodi-violet-900 px-5 py-3 text-sm font-semibold text-white" type="submit">Filtrer</button>
-      </form>
-
-      <section className="mt-5 overflow-hidden rounded-lg border border-aodi-violet-100 bg-[#FBF8F1]/90 shadow-sm">
-        <div className="hidden grid-cols-[1fr_1.2fr_1fr_.7fr_1fr_1fr_1fr_1fr_1.4fr] gap-3 border-b border-aodi-violet-100 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-aodi-violet-700/60 xl:grid">
-          <span>Numero</span><span>Client</span><span>Telephone</span><span>Qte</span><span>Montant</span><span>Paiement</span><span>Statut</span><span>Date</span><span>Actions</span>
+      <section className="ad-intro">
+        <div>
+          <h1>Commandes</h1>
+          <p>Suivi commercial des commandes, du paiement jusqu&apos;a la livraison.</p>
         </div>
-        <div className="divide-y divide-aodi-violet-100">
-          {orders.length > 0 ? orders.map((order) => (
-            <article key={order.id} className="grid gap-3 px-5 py-5 xl:grid-cols-[1fr_1.2fr_1fr_.7fr_1fr_1fr_1fr_1fr_1.4fr] xl:items-center">
-              <p className="font-semibold text-aodi-violet-900">{order.orderNumber}</p>
-              <p className="text-sm text-aodi-violet-800">{order.customerName}</p>
-              <p className="text-sm text-aodi-violet-800">{order.customerPhone || "-"}</p>
-              <p className="text-sm text-aodi-violet-800">{order.quantity}</p>
-              <p className="text-sm font-semibold text-aodi-violet-900">{formatMoney(order.totalAmount)}</p>
-              <AdminBadge kind="payment" status={order.paymentStatus} label={paymentStatusLabels[order.paymentStatus]} />
-              <AdminBadge status={order.orderStatus} label={orderStatusLabels[order.orderStatus]} />
-              <p className="text-sm text-aodi-violet-700/70">{formatDate(order.createdAt)}</p>
-              <div className="flex flex-wrap gap-2">
-                <Link href={`/admin/orders/${order.id}`} className="rounded-lg border border-aodi-violet-200 bg-white px-3 py-2 text-xs font-semibold text-aodi-violet-900 hover:border-aodi-gold">Voir</Link>
-                <Link href={`/admin/orders/${order.id}/edit`} className="rounded-lg border border-aodi-violet-200 bg-white px-3 py-2 text-xs font-semibold text-aodi-violet-900 hover:border-aodi-gold">Modifier</Link>
-                <form action={updateOrderStatusAction.bind(null, order.id)} className="flex gap-1">
-                  <input type="hidden" name="paymentStatus" value={order.paymentStatus} />
-                  <select name="orderStatus" defaultValue={order.orderStatus} className="max-w-32 rounded-lg border border-aodi-violet-100 bg-white px-2 py-2 text-xs">
-                    {orderStatuses.map((item) => <option key={item} value={item}>{orderStatusLabels[item]}</option>)}
-                  </select>
-                  <button className="rounded-lg bg-aodi-violet-900 px-3 py-2 text-xs font-semibold text-white" type="submit">OK</button>
-                </form>
-              </div>
-            </article>
-          )) : <p className="px-5 py-10 text-sm text-aodi-violet-700/70">Aucune commande trouvee.</p>}
+        <div className="ad-actions">
+          <Link href="/admin/orders/new" className="ad-btn primary"><FiPlus size={16} /> Nouvelle commande</Link>
         </div>
+      </section>
+
+      <section className="ad-minis" aria-label="Resume financier">
+        <article className="ad-card ad-mini"><div><p>Montant encaisse</p><strong>{formatMoney(paid._sum.totalAmount ?? 0)}</strong></div></article>
+        <article className="ad-card ad-mini"><div><p>A encaisser ({pending._count._all})</p><strong>{formatMoney(pending._sum.totalAmount ?? 0)}</strong></div></article>
+        <article className="ad-card ad-mini"><div><p>Commandes (filtre)</p><strong>{all}</strong></div></article>
+      </section>
+
+      <nav className="ad-tabs" aria-label="Filtrer par statut de commande">
+        <Link href={buildHref("/admin/orders", keep)} className={`ad-tab${!orderStatus ? " active" : ""}`}>Toutes <b>{all}</b></Link>
+        {orderStatuses.map((key) => (
+          <Link key={key} href={buildHref("/admin/orders", { ...keep, status: key })} className={`ad-tab${orderStatus === key ? " active" : ""}`}>
+            {orderStatusLabels[key]} <b>{countOf(key)}</b>
+          </Link>
+        ))}
+      </nav>
+
+      <section className="ad-card">
+        <AutoSubmitForm action="/admin/orders" className="ad-toolbar">
+          <label className="ad-field">
+            <FiSearch size={16} aria-hidden="true" />
+            <input type="search" name="q" defaultValue={query} placeholder="Numero, client, telephone..." aria-label="Rechercher une commande" />
+          </label>
+          <label className="ad-field">
+            <select name="payment" defaultValue={paymentStatus ?? ""} aria-label="Paiement">
+              <option value="">Tous les paiements</option>
+              {paymentStatuses.map((key) => <option key={key} value={key}>{paymentStatusLabels[key]}</option>)}
+            </select>
+          </label>
+          <label className="ad-field">
+            <select name="sort" defaultValue={sort} aria-label="Tri">
+              <option value="desc">Plus recentes</option>
+              <option value="asc">Plus anciennes</option>
+            </select>
+          </label>
+          {orderStatus ? <input type="hidden" name="status" value={orderStatus} /> : null}
+          <span className="ad-count">{total} resultat(s)</span>
+        </AutoSubmitForm>
+
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>Commande</th>
+                <th>Client</th>
+                <th className="ad-hide-sm">Qte</th>
+                <th>Montant</th>
+                <th>Paiement</th>
+                <th>Statut</th>
+                <th className="ad-hide-sm">Date</th>
+                <th aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <td><Link href={`/admin/orders/${order.id}`} style={{ fontWeight: 650 }}>{order.orderNumber}</Link></td>
+                  <td>
+                    <div className="ad-person" style={{ minWidth: 150 }}>
+                      <div><strong>{order.customerName}</strong><small>{order.customerPhone || order.companyName || "-"}</small></div>
+                    </div>
+                  </td>
+                  <td className="ad-hide-sm">{order.quantity}</td>
+                  <td style={{ fontWeight: 650, whiteSpace: "nowrap" }}>{formatMoney(order.totalAmount)}</td>
+                  <td><span className={`ad-tag ${paymentTag(order.paymentStatus)}`}>{paymentStatusLabels[order.paymentStatus]}</span></td>
+                  <td><span className={`ad-tag ${orderTag(order.orderStatus)}`}>{orderStatusLabels[order.orderStatus]}</span></td>
+                  <td className="ad-hide-sm">{formatDate(order.createdAt)}</td>
+                  <td>
+                    <div className="ad-row-actions">
+                      <AdminDialog
+                        triggerLabel="Statut"
+                        title={`Commande ${order.orderNumber}`}
+                        subtitle={order.customerName}
+                      >
+                        <div className="ad-detail"><span>Montant</span><strong>{formatMoney(order.totalAmount)}</strong></div>
+                        <div className="ad-detail"><span>Quantite</span><strong>{order.quantity}</strong></div>
+                                                <form action={updateOrderStatusAction.bind(null, order.id)} style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                          <label className="ad-field" style={{ flex: 1, minWidth: 160 }}>
+                            <select name="paymentStatus" defaultValue={order.paymentStatus} aria-label="Nouveau statut de paiement">
+                              {paymentStatuses.map((key) => <option key={key} value={key}>{paymentStatusLabels[key]}</option>)}
+                            </select>
+                          </label>
+                          <label className="ad-field" style={{ flex: 1, minWidth: 180 }}>
+                            <select name="orderStatus" defaultValue={order.orderStatus} aria-label="Nouveau statut">
+                              {orderStatuses.map((key) => <option key={key} value={key}>{orderStatusLabels[key]}</option>)}
+                            </select>
+                          </label>
+                          <button type="submit" className="ad-btn primary">Mettre a jour</button>
+                        </form>
+                      </AdminDialog>
+                      <Link href={`/admin/orders/${order.id}`} className="ad-btn sm">Voir</Link>
+                      <Link href={`/admin/orders/${order.id}/edit`} className="ad-btn sm ad-hide-sm">Modifier</Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {orders.length === 0 ? <div className="ad-empty-state"><strong>Aucune commande trouvee</strong>{query || orderStatus || paymentStatus ? "Modifiez la recherche ou les filtres." : "Creez votre premiere commande."}</div> : null}
+        </div>
+        <Pager base="/admin/orders" params={{ ...keep, status: orderStatus }} page={page} total={total} />
       </section>
     </div>
   );

@@ -1,5 +1,4 @@
 import { AdminBadge } from "@/components/admin/AdminBadge";
-import { AdminHeader } from "@/components/admin/AdminHeader";
 import { cardStatusLabels, formatMoney, orderStatusLabels, paymentStatusLabels } from "@/lib/admin-labels";
 import { prisma } from "@/lib/prisma";
 import { ActivityChart, conicGradient, type DonutSlice, type MonthPoint } from "@/components/admin/DashboardCharts";
@@ -10,10 +9,10 @@ export const dynamic = "force-dynamic";
 
 const MONTHS = ["janv.", "fevr.", "mars", "avr.", "mai", "juin", "juil.", "aout", "sept.", "oct.", "nov.", "dec."];
 
-function lastSixMonths(): { key: string; label: string }[] {
+function lastMonths(count: number): { key: string; label: string }[] {
   const now = new Date();
-  return Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (count - 1 - index), 1);
     return { key: `${date.getFullYear()}-${date.getMonth()}`, label: MONTHS[date.getMonth()] };
   });
 }
@@ -27,9 +26,11 @@ const CARD_COLORS: Record<string, string> = {
   DISABLED: "#ef6f6f",
 };
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+  const { period } = await searchParams;
+  const monthCount = period === "12" ? 12 : 6;
   const sixMonthsAgo = new Date();
-  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5, 1);
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - (monthCount - 1), 1);
   sixMonthsAgo.setHours(0, 0, 0, 0);
 
   const [
@@ -68,7 +69,7 @@ export default async function AdminDashboardPage() {
     prisma.service.count(),
   ]);
 
-  const months = lastSixMonths();
+  const months = lastMonths(monthCount);
   const counts = new Map(months.map((month) => [month.key, { profiles: 0, orders: 0 }]));
   for (const row of recentProfileDates) {
     const bucket = counts.get(`${row.createdAt.getFullYear()}-${row.createdAt.getMonth()}`);
@@ -103,11 +104,16 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <AdminHeader
-        title="Tableau de bord"
-        description="Vue d'ensemble de vos profils, commandes et cartes AODI Card (donnees reelles)."
-        action={{ href: "/admin/orders/new", label: "Nouvelle commande" }}
-      />
+      <section className="ad-intro">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p>Vue d&apos;ensemble de vos profils, commandes et cartes AODI Card (donnees reelles).</p>
+        </div>
+        <div className="ad-actions">
+          <Link href="/admin/profiles/new" className="ad-btn"><FiUsers size={16} /> Nouveau profil</Link>
+          <Link href="/admin/orders/new" className="ad-btn primary"><FiShoppingBag size={16} /> Nouvelle commande</Link>
+        </div>
+      </section>
 
       <section className="ad-metrics" aria-label="Indicateurs">
         {metrics.map((metric) => {
@@ -129,8 +135,12 @@ export default async function AdminDashboardPage() {
         <article className="ad-panel">
           <div className="ad-panel-head">
             <div>
-              <h2>Activite des 6 derniers mois</h2>
+              <h2>Activite des {monthCount} derniers mois</h2>
               <p>Profils crees et commandes recues, par mois</p>
+            </div>
+            <div className="ad-tabs" style={{ margin: 0 }}>
+              <Link href="/admin" className={`ad-tab${monthCount === 6 ? " active" : ""}`}>6 mois</Link>
+              <Link href="/admin?period=12" className={`ad-tab${monthCount === 12 ? " active" : ""}`}>12 mois</Link>
             </div>
           </div>
           {chartHasData ? (
@@ -142,7 +152,7 @@ export default async function AdminDashboardPage() {
               </div>
             </>
           ) : (
-            <p className="ad-empty">Aucune activite sur les 6 derniers mois.</p>
+            <p className="ad-empty">Aucune activite sur cette periode.</p>
           )}
         </article>
 

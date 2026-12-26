@@ -12,7 +12,7 @@ type ImageStatus = { tone: "info" | "error"; text: string } | null;
 // - `removed` : suppression demandee, transmise au serveur via un champ cache.
 type ImageFieldState = { preview: string | null; removed: boolean; status: ImageStatus };
 
-function useProfileImage(initial: string | null) {
+export function useProfileImage(initial: string | null) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<ImageFieldState>({ preview: initial, removed: false, status: null });
 

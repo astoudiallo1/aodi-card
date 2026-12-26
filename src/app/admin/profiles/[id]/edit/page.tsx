@@ -1,6 +1,8 @@
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ProfileContentNav } from "@/components/admin/ProfileContentNav";
-import { ProfileForm, type AdminProfileFormData } from "@/components/admin/ProfileForm";
+import type { AdminProfileFormData } from "@/components/admin/ProfileForm";
+import { ProfileFormV3 } from "@/components/admin/ProfileFormV3";
+import { getPublicProfileBySlug } from "@/lib/profiles";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { updateProfileAction } from "../../actions";
@@ -16,6 +18,8 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
   if (!profile) {
     notFound();
   }
+
+  const previewBase = await getPublicProfileBySlug(profile.slug);
 
   const formProfile: AdminProfileFormData = {
     firstName: profile.firstName,
@@ -54,10 +58,12 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
         description={`Slug stable : /${profile.slug}. Il ne sera pas modifie automatiquement.`}
       />
       <ProfileContentNav profileId={profile.id} active="informations" />
-      <ProfileForm
+      <ProfileFormV3
         action={updateProfileAction.bind(null, profile.id)}
         submitLabel="Enregistrer les modifications"
         profile={formProfile}
+        previewBase={previewBase}
+        slug={profile.slug}
       />
     </div>
   );
