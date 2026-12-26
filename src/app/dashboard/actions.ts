@@ -157,3 +157,80 @@ export async function deleteProductAction(productId: string, ownerToken: string)
   revalidatePath("/dashboard");
   redirect(dashboardPath(product.profile.slug, ownerToken) + "#boutique");
 }
+
+function optionalHttpUrl(formData: FormData, key: string, label: string): string | null {
+  const value = optionalString(formData, key);
+  if (!value) return null;
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error();
+    return candidate;
+  } catch {
+    throw new Error(`${label} doit etre une URL valide.`);
+  }
+}
+
+function finishClientChange(slug: string, ownerToken: string, anchor: string): never {
+  revalidatePath(`/${slug}`);
+  revalidatePath("/dashboard");
+  redirect(dashboardPath(slug, ownerToken) + anchor);
+}
+
+export async function createServiceAction(profileId: string, ownerToken: string, formData: FormData) {
+  const profile = await requireProfileOwner(profileId, ownerToken);
+  const rawPrice = optionalString(formData, "price")?.replace(/[^0-9]/g, "");
+  await prisma.service.create({
+    data: {
+      profileId: profile.id,
+      name: requiredString(formData, "name", "Le nom du service"),
+      description: optionalString(formData, "description"),
+      price: rawPrice ? Number.parseInt(rawPrice, 10) : null,
+      currency: rawPrice ? optionalString(formData, "currency") ?? "FCFA" : null,
+      ctaUrl: optionalHttpUrl(formData, "ctaUrl", "Le lien du service"),
+      ctaLabel: optionalString(formData, "ctaLabel"),
+    },
+  });
+  finishClientChange(profile.slug, ownerToken, "#services");
+}
+
+export async function deleteServiceAction(serviceId: string, ownerToken: string) {
+  const item = await prisma.service.findUnique({ where: { id: serviceId }, include: { profile: { select: { slug: true, ownerToken: true } } } });
+  if (!item || item.profile.ownerToken !== ownerToken) throw new Error("Acces service refuse.");
+  await prisma.service.delete({ where: { id: item.id } });
+  finishClientChange(item.profile.slug, ownerToken, "#services");
+}
+
+export async function createLinkAction(profileId: string, ownerToken: string, formData: FormData) {
+  const profile = await requireProfileOwner(profileId, ownerToken);
+  const url = optionalHttpUrl(formData, "url", "Le lien");
+  if (!url) throw new Error("Le lien est obligatoire.");
+  await prisma.customLink.create({
+    data: { profileId: profile.id, label: requiredString(formData, "label", "Le titre du lien"), url },
+  });
+  finishClientChange(profile.slug, ownerToken, "#liens");
+}
+
+export async function deleteLinkAction(linkId: string, ownerToken: string) {
+  const item = await prisma.customLink.findUnique({ where: { id: linkId }, include: { profile: { select: { slug: true, ownerToken: true } } } });
+  if (!item || item.profile.ownerToken !== ownerToken) throw new Error("Acces lien refuse.");
+  await prisma.customLink.delete({ where: { id: item.id } });
+  finishClientChange(item.profile.slug, ownerToken, "#liens");
+}
+
+export async function createGalleryItemAction(profileId: string, ownerToken: string, formData: FormData) {
+  const profile = await requireProfileOwner(profileId, ownerToken);
+  const imageUrl = await readUploadedFile(formData, "image", "gallery");
+  if (!imageUrl) throw new Error("Choisissez une image.");
+  await prisma.galleryItem.create({
+    data: { profileId: profile.id, imageUrl, title: optionalString(formData, "title") },
+  });
+  finishClientChange(profile.slug, ownerToken, "#galerie");
+}
+
+export async function deleteGalleryItemAction(itemId: string, ownerToken: string) {
+  const item = await prisma.galleryItem.findUnique({ where: { id: itemId }, include: { profile: { select: { slug: true, ownerToken: true } } } });
+  if (!item || item.profile.ownerToken !== ownerToken) throw new Error("Acces galerie refuse.");
+  await prisma.galleryItem.delete({ where: { id: item.id } });
+  finishClientChange(item.profile.slug, ownerToken, "#galerie");
+}

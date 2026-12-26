@@ -6,6 +6,7 @@ import { ProfileUtilityCards } from "@/components/profile/ProfileUtilityCards";
 import { SocialLinks } from "@/components/profile/SocialLinks";
 import { hasContactActions, publicSectionNavItems } from "@/lib/profile-sections";
 import { getProfilePublicUrl } from "@/lib/public-url";
+import { whatsappDigits } from "@/lib/product-order";
 import { getWhatsAppHref } from "@/lib/social";
 import type { ProfileSectionType, ProfileType, PublicProfile } from "@/types/profile";
 import { FaArrowRight, FaBriefcase, FaCalendarAlt, FaEnvelope, FaHome, FaImages, FaLink, FaMusic, FaProjectDiagram, FaQrcode, FaSave, FaShoppingBag, FaTools, FaUser, FaUsers, FaVideo } from "react-icons/fa";
@@ -18,7 +19,7 @@ import { FaArrowRight, FaBriefcase, FaCalendarAlt, FaEnvelope, FaHome, FaImages,
  */
 
 function contactHref(profile: PublicProfile) {
-  if (profile.whatsapp) return getWhatsAppHref(profile.whatsapp);
+  if (profile.whatsapp && whatsappDigits(profile.whatsapp)) return getWhatsAppHref(profile.whatsapp);
   if (profile.email) return `mailto:${profile.email}`;
   if (profile.phone) return `tel:${profile.phone}`;
   return "#contact";
@@ -164,7 +165,7 @@ export function ProfileCard({ profile }: { profile: PublicProfile }) {
               <SocialLinks profile={profile} compact />
               <div className="mt-5 grid grid-cols-2 gap-2 md:mt-6 md:max-w-[560px] md:gap-3">
                 <a href={`/api/vcard/${profile.slug}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-aodi-gold-light via-aodi-gold to-aodi-gold-dark px-3 py-3 text-xs font-extrabold text-aodi-violet-950 shadow-[0_12px_30px_rgba(0,0,0,0.24)] md:min-h-14 md:gap-3 md:px-5 md:py-4 md:text-sm"><FaSave className="shrink-0" /> <span className="md:hidden">Enregistrer</span><span className="hidden md:inline">Enregistrer mon contact</span></a>
-                <a href={contact} target={profile.whatsapp ? "_blank" : undefined} rel={profile.whatsapp ? "noopener noreferrer" : undefined} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-3 py-3 text-xs font-extrabold text-aodi-violet-950 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:min-h-14 md:gap-3 md:px-5 md:py-4 md:text-sm"><FaEnvelope className="shrink-0" /> Me contacter</a>
+                <a href={contact} target={contact.startsWith("https://wa.me") ? "_blank" : undefined} rel={contact.startsWith("https://wa.me") ? "noopener noreferrer" : undefined} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-3 py-3 text-xs font-extrabold text-aodi-violet-950 shadow-[0_12px_30px_rgba(0,0,0,0.18)] md:min-h-14 md:gap-3 md:px-5 md:py-4 md:text-sm"><FaEnvelope className="shrink-0" /> Me contacter</a>
               </div>
             </div>
 

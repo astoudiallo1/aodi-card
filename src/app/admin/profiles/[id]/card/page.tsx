@@ -156,6 +156,7 @@ export default async function CardConfigurationPage({ params }: CardConfiguratio
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={qrSvgUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-3 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Afficher le QR</a>
             <a href={qrPngUrl} download={`aodi-card-${profile.slug}-qr.png`} className="rounded-lg bg-aodi-violet-900 px-4 py-3 text-sm font-semibold text-white hover:bg-aodi-violet-800">Telecharger le QR</a>
+            <Link href={`/admin/profiles/${profile.id}/print`} className="rounded-lg border border-aodi-gold bg-white px-4 py-3 text-sm font-semibold text-aodi-violet-900 hover:bg-aodi-gold/10">Imprimer sur carte</Link>
           </div>
         </article>
 
@@ -176,6 +177,9 @@ export default async function CardConfigurationPage({ params }: CardConfiguratio
             </ol>
             <div className="mt-5">
               <CopyLinkButton url={publicUrl} label="Copier l'URL pour NFC" copiedLabel="URL copiee" variant="primary" />
+              <div className="mt-3">
+                <CopyLinkButton url={`${publicBaseUrl}/dashboard?slug=${profile.slug}&token=${profile.ownerToken}`} label="Copier le lien dashboard client" copiedLabel="Lien dashboard copie" />
+              </div>
             </div>
           </article>
 

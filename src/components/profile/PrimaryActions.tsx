@@ -1,6 +1,7 @@
 "use client";
 
 import { ContactIcon, MailIcon, PhoneIcon } from "@/components/icons/SocialIcons";
+import { whatsappDigits } from "@/lib/product-order";
 import { getWhatsAppHref } from "@/lib/social";
 import type { PublicProfile } from "@/types/profile";
 import type { IconType } from "react-icons";
@@ -17,7 +18,7 @@ type Action = {
 function getPrimaryActions(profile: PublicProfile): Action[] {
   return [
     { key: "phone", href: profile.phone ? `tel:${profile.phone}` : null, label: "Appeler", icon: PhoneIcon },
-    { key: "whatsapp", href: profile.whatsapp ? getWhatsAppHref(profile.whatsapp) : null, label: "WhatsApp", icon: FaWhatsapp, external: true },
+    { key: "whatsapp", href: whatsappDigits(profile.whatsapp) ? getWhatsAppHref(profile.whatsapp as string) : null, label: "WhatsApp", icon: FaWhatsapp, external: true },
     { key: "email", href: profile.email ? `mailto:${profile.email}` : null, label: "E-mail", icon: MailIcon },
     { key: "save", href: `/api/vcard/${profile.slug}`, label: "Enregistrer", icon: ContactIcon },
   ];

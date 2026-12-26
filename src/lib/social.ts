@@ -1,3 +1,4 @@
+import { whatsappDigits } from "@/lib/product-order";
 import type { PublicProfile } from "@/types/profile";
 
 export type SocialNetworkKey =
@@ -27,10 +28,6 @@ export function getVisibleSocials(profile: PublicProfile) {
 }
 
 export function getWhatsAppHref(whatsapp: string): string {
-  if (whatsapp.startsWith("http://") || whatsapp.startsWith("https://")) {
-    return whatsapp;
-  }
-
-  const digits = whatsapp.replace(/\D/g, "");
-  return `https://wa.me/${digits}`;
+  const digits = whatsappDigits(whatsapp);
+  return digits ? `https://wa.me/${digits}` : "#contact";
 }

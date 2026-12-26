@@ -4,7 +4,31 @@ import { ProductForm } from "@/components/dashboard/ProductForm";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createProductAction, deleteProductAction, updateClientProfileAction } from "./actions";
+import {
+  createGalleryItemAction,
+  createLinkAction,
+  createProductAction,
+  createServiceAction,
+  deleteGalleryItemAction,
+  deleteLinkAction,
+  deleteProductAction,
+  deleteServiceAction,
+  updateClientProfileAction,
+} from "./actions";
+
+const INPUT = "mt-2 w-full rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm outline-none transition focus:border-aodi-gold focus:ring-2 focus:ring-aodi-gold/20";
+const LABEL = "text-xs font-semibold uppercase tracking-[0.18em] text-aodi-violet-700/70";
+const SUBMIT = "inline-flex items-center justify-center rounded-lg bg-aodi-violet-900 px-6 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-aodi-violet-800";
+const FORM = "mt-5 grid gap-4 rounded-lg border border-aodi-violet-100 bg-[#FBF8F1]/90 p-5 shadow-sm sm:grid-cols-2";
+const LIST = "mt-5 divide-y divide-aodi-violet-100 overflow-hidden rounded-lg border border-aodi-violet-100 bg-[#FBF8F1]/90 shadow-sm";
+
+function DeleteButton({ action }: { action: () => Promise<void> }) {
+  return (
+    <form action={action}>
+      <button type="submit" className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Supprimer</button>
+    </form>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +71,9 @@ async function getClientProfile(slug: string, token: string) {
     },
     include: {
       products: { orderBy: { createdAt: "desc" } },
+      services: { orderBy: { createdAt: "desc" } },
+      customLinks: { orderBy: { createdAt: "desc" } },
+      galleryItems: { orderBy: { createdAt: "desc" } },
     },
   });
 }
@@ -106,6 +133,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         <nav className="mt-6 flex flex-wrap gap-2">
           <a href="#profil" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-2 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Mon profil</a>
           <a href="#boutique" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-2 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Ma boutique</a>
+          <a href="#services" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-2 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Mes services</a>
+          <a href="#liens" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-2 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Mes liens</a>
+          <a href="#galerie" className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-2 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold">Ma galerie</a>
           <Link href={`/${profile.slug}`} className="rounded-lg bg-aodi-violet-900 px-4 py-2 text-sm font-semibold text-white hover:bg-aodi-violet-800">Voir public</Link>
         </nav>
 
@@ -159,6 +189,67 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
           <p className="mt-4 text-xs text-aodi-violet-700/60">Lien dashboard : {dashboardUrl}</p>
         </section>
+
+        <section id="services" className="mt-10">
+          <AdminHeader eyebrow="Mes services" title="Mes services" description="Les services affiches sur votre profil public." />
+          <form action={createServiceAction.bind(null, profile.id, token)} className={FORM}>
+            <label className="block"><span className={LABEL}>Service</span><input name="name" required className={INPUT} /></label>
+            <label className="block"><span className={LABEL}>Prix (optionnel)</span><input name="price" inputMode="numeric" className={INPUT} /></label>
+            <label className="block"><span className={LABEL}>Devise</span><input name="currency" defaultValue="FCFA" className={INPUT} /></label>
+            <label className="block"><span className={LABEL}>Lien (optionnel)</span><input name="ctaUrl" placeholder="https://..." className={INPUT} /></label>
+            <label className="block sm:col-span-2"><span className={LABEL}>Description</span><textarea name="description" rows={3} className={INPUT} /></label>
+            <div className="sm:col-span-2 sm:text-right"><button type="submit" className={SUBMIT}>Ajouter le service</button></div>
+          </form>
+          <div className={LIST}>
+            {profile.services.length > 0 ? profile.services.map((service) => (
+              <article key={service.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-semibold">{service.name}</p>
+                  {service.price !== null ? <p className="mt-1 text-sm text-aodi-violet-700/70">{formatPrice(service.price, service.currency ?? "FCFA")}</p> : null}
+                  {service.description ? <p className="mt-1 text-sm text-aodi-violet-800/75">{service.description}</p> : null}
+                </div>
+                <DeleteButton action={deleteServiceAction.bind(null, service.id, token)} />
+              </article>
+            )) : <p className="px-5 py-8 text-sm text-aodi-violet-700/70">Aucun service pour le moment.</p>}
+          </div>
+        </section>
+
+        <section id="liens" className="mt-10">
+          <AdminHeader eyebrow="Mes liens" title="Mes liens" description="Boutons de liens personnalises (site, catalogue, reservation...)." />
+          <form action={createLinkAction.bind(null, profile.id, token)} className={FORM}>
+            <label className="block"><span className={LABEL}>Titre</span><input name="label" required className={INPUT} /></label>
+            <label className="block"><span className={LABEL}>Lien</span><input name="url" required placeholder="https://..." className={INPUT} /></label>
+            <div className="sm:col-span-2 sm:text-right"><button type="submit" className={SUBMIT}>Ajouter le lien</button></div>
+          </form>
+          <div className={LIST}>
+            {profile.customLinks.length > 0 ? profile.customLinks.map((link) => (
+              <article key={link.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0"><p className="font-semibold">{link.label}</p><p className="mt-1 truncate text-sm text-aodi-violet-700/70">{link.url}</p></div>
+                <DeleteButton action={deleteLinkAction.bind(null, link.id, token)} />
+              </article>
+            )) : <p className="px-5 py-8 text-sm text-aodi-violet-700/70">Aucun lien pour le moment.</p>}
+          </div>
+        </section>
+
+        <section id="galerie" className="mt-10">
+          <AdminHeader eyebrow="Ma galerie" title="Mes photos" description="Les photos affichees dans la galerie de votre profil." />
+          <form action={createGalleryItemAction.bind(null, profile.id, token)} className={FORM}>
+            <label className="block"><span className={LABEL}>Photo</span><input name="image" type="file" required accept="image/jpeg,image/png,image/webp,image/gif" className={INPUT} /></label>
+            <label className="block"><span className={LABEL}>Titre (optionnel)</span><input name="title" className={INPUT} /></label>
+            <div className="sm:col-span-2 sm:text-right"><button type="submit" className={SUBMIT}>Ajouter la photo</button></div>
+          </form>
+          <div className={LIST}>
+            {profile.galleryItems.length > 0 ? profile.galleryItems.map((item) => (
+              <article key={item.id} className="grid grid-cols-[72px_1fr_auto] items-center gap-4 px-5 py-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.imageUrl} alt={item.title ?? "Photo"} className="h-16 w-16 rounded-lg object-cover" />
+                <p className="font-semibold">{item.title ?? "Sans titre"}</p>
+                <DeleteButton action={deleteGalleryItemAction.bind(null, item.id, token)} />
+              </article>
+            )) : <p className="px-5 py-8 text-sm text-aodi-violet-700/70">Aucune photo pour le moment.</p>}
+          </div>
+        </section>
+
       </div>
     </main>
   );

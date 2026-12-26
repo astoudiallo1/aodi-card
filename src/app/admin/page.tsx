@@ -20,6 +20,15 @@ const orderStatLabels = [
   { key: "paymentsPending", label: "Paiements en attente" },
 ] as const;
 
+const contentStatLabels = [
+  { key: "withoutPhoto", label: "Profils sans photo" },
+  { key: "withoutWhatsapp", label: "Profils sans WhatsApp" },
+  { key: "products", label: "Produits" },
+  { key: "services", label: "Services" },
+  { key: "customLinks", label: "Liens personnalises" },
+  { key: "galleryItems", label: "Photos galerie" },
+] as const;
+
 export default async function AdminDashboardPage() {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -35,6 +44,12 @@ export default async function AdminDashboardPage() {
     ordersDelivered,
     paymentsPending,
     latestOrders,
+    withoutPhoto,
+    withoutWhatsapp,
+    products,
+    services,
+    customLinks,
+    galleryItems,
   ] = await Promise.all([
     prisma.profile.count(),
     prisma.profile.count({ where: { isActive: true } }),
@@ -46,7 +61,14 @@ export default async function AdminDashboardPage() {
     prisma.order.count({ where: { orderStatus: "DELIVERED" } }),
     prisma.order.count({ where: { paymentStatus: "PENDING" } }),
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, orderNumber: true, customerName: true, totalAmount: true, orderStatus: true, paymentStatus: true } }),
+    prisma.profile.count({ where: { profilePhoto: null } }),
+    prisma.profile.count({ where: { whatsapp: null } }),
+    prisma.product.count(),
+    prisma.service.count(),
+    prisma.customLink.count(),
+    prisma.galleryItem.count(),
   ]);
+  const contentStats = { withoutPhoto, withoutWhatsapp, products, services, customLinks, galleryItems };
 
   const profileStats = { total, active, inactive, newProfiles };
   const orderStats = { ordersTotal, ordersOpen, ordersDelivered, paymentsPending };
@@ -73,6 +95,15 @@ export default async function AdminDashboardPage() {
           <article key={stat.key} className="rounded-lg border border-aodi-gold/30 bg-aodi-violet-950 p-5 text-white shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aodi-gold-light">{stat.label}</p>
             <p className="mt-4 font-display text-5xl font-semibold text-white">{orderStats[stat.key]}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        {contentStatLabels.map((stat) => (
+          <article key={stat.key} className="rounded-lg border border-aodi-violet-100 bg-white p-4 shadow-sm">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-aodi-violet-700/60">{stat.label}</p>
+            <p className="mt-3 font-display text-4xl font-semibold text-aodi-violet-900">{contentStats[stat.key]}</p>
           </article>
         ))}
       </section>

@@ -1,3 +1,5 @@
+import { whatsappDigits } from "@/lib/product-order";
+import { getProfilePublicUrl } from "@/lib/public-url";
 import type { PublicProfile } from "@/types/profile";
 
 function escapeVCard(value: string): string {
@@ -28,12 +30,27 @@ export function generateVCard(profile: PublicProfile): string {
     lines.push(`TEL;TYPE=CELL:${escapeVCard(profile.phone)}`);
   }
 
+  const wa = whatsappDigits(profile.whatsapp);
+  if (wa && wa !== whatsappDigits(profile.phone)) {
+    lines.push(`TEL;TYPE=CELL,VOICE:+${wa}`);
+  }
+
   if (profile.email) {
     lines.push(`EMAIL;TYPE=INTERNET:${escapeVCard(profile.email)}`);
   }
 
   if (profile.website) {
     lines.push(`URL:${escapeVCard(profile.website)}`);
+  }
+
+  lines.push(`URL:${escapeVCard(getProfilePublicUrl(profile.slug))}`);
+
+  for (const [type, value] of [["Instagram", profile.instagram], ["Facebook", profile.facebook], ["LinkedIn", profile.linkedin], ["TikTok", profile.tiktok]] as const) {
+    if (value && /^https?:\/\//i.test(value)) lines.push(`URL;TYPE=${type}:${escapeVCard(value)}`);
+  }
+
+  if (profile.profilePhoto && /^https?:\/\//i.test(profile.profilePhoto)) {
+    lines.push(`PHOTO;VALUE=URI:${profile.profilePhoto}`);
   }
 
   if (profile.address) {
