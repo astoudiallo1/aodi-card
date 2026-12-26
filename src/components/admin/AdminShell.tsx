@@ -1,54 +1,119 @@
-﻿import { AodiLogo } from "@/components/brand/AodiLogo";
-import Link from "next/link";
+"use client";
 
-const primaryItems = [
-  { label: "Dashboard", href: "/admin" },
-  { label: "Profils", href: "/admin/profiles" },
-  { label: "Nouveau profil", href: "/admin/profiles/new" },
-  { label: "Commandes", href: "/admin/orders" },
-  { label: "Cartes", href: "/admin/cards" },
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { FiChevronsLeft, FiChevronsRight, FiCreditCard, FiExternalLink, FiGrid, FiMenu, FiPlusCircle, FiShoppingBag, FiUsers } from "react-icons/fi";
+
+/** Seuls les modules reellement branches au backend figurent dans le menu. */
+const GROUPS = [
+  { name: "Vue d'ensemble", items: [{ label: "Tableau de bord", href: "/admin", icon: FiGrid, exact: true }] },
+  {
+    name: "Identite & cartes",
+    items: [
+      { label: "Profils", href: "/admin/profiles", icon: FiUsers },
+      { label: "Nouveau profil", href: "/admin/profiles/new", icon: FiPlusCircle },
+      { label: "Cartes NFC", href: "/admin/cards", icon: FiCreditCard },
+    ],
+  },
+  { name: "Commerce", items: [{ label: "Commandes", href: "/admin/orders", icon: FiShoppingBag }] },
 ];
 
-const futureItems = ["Statistiques", "Parametres"];
+const ALL_ITEMS = GROUPS.flatMap((group) => group.items);
+
+function isActive(pathname: string, item: { href: string; exact?: boolean }) {
+  if (item.exact) return pathname === item.href;
+  if (item.href === "/admin/profiles") return pathname.startsWith("/admin/profiles") && !pathname.startsWith("/admin/profiles/new");
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem("aodi-admin-collapsed") === "1");
+    } catch {}
+  }, []);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  function toggleCollapsed() {
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem("aodi-admin-collapsed", value ? "0" : "1");
+      } catch {}
+      return !value;
+    });
+  }
+
+  const current = ALL_ITEMS.find((item) => isActive(pathname, item));
+
   return (
-    <main className="bogolan-page min-h-dvh text-aodi-violet-900">
-      <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col lg:flex-row">
-        <aside className="border-b border-aodi-violet-100/80 bg-aodi-violet-950 px-5 py-5 text-aodi-cream lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:border-b-0 lg:border-r lg:border-aodi-gold/20 lg:px-6 lg:py-8">
-          <div className="flex items-center justify-between gap-4 lg:block">
-            <AodiLogo className="items-start" />
-            <div className="text-right lg:mt-8 lg:text-left">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-aodi-gold-light">
-                AODI CARD
-              </p>
-              <p className="mt-1 font-display text-2xl text-white">Administration</p>
+    <div className={`aodi-admin${collapsed ? " ad-collapsed" : ""}`}>
+      <aside className={`ad-side${open ? " open" : ""}`} aria-label="Navigation de l'administration">
+        <div className="ad-brand">
+          <span className="ad-brand-mark">A</span>
+          <div>
+            <b>AODI<span> CARD</span></b>
+            <small>ADMINISTRATION</small>
+          </div>
+        </div>
+
+        <nav className="ad-nav">
+          {GROUPS.map((group) => (
+            <div key={group.name}>
+              <div className="ad-group">{group.name.toUpperCase()}</div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.href} href={item.href} title={item.label} className={`ad-item${isActive(pathname, item) ? " active" : ""}`}>
+                    <Icon size={18} aria-hidden="true" />
+                    <span className="ad-label">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="ad-side-bottom">
+          <div className="ad-system">
+            <span className="ad-dot" />
+            <div>Plateforme operationnelle<small>Donnees reelles</small></div>
+          </div>
+          <Link href="/" target="_blank" className="ad-item" title="Voir le site public">
+            <FiExternalLink size={18} aria-hidden="true" />
+            <span className="ad-label">Site public</span>
+          </Link>
+          <button type="button" className="ad-item ad-collapse-btn" onClick={toggleCollapsed} title="Reduire le menu">
+            {collapsed ? <FiChevronsRight size={18} aria-hidden="true" /> : <FiChevronsLeft size={18} aria-hidden="true" />}
+            <span className="ad-label">Reduire le menu</span>
+          </button>
+        </div>
+      </aside>
+      <div className={`ad-backdrop${open ? " open" : ""}`} onClick={() => setOpen(false)} />
+
+      <div className="ad-main">
+        <header className="ad-header">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button type="button" className="ad-iconbtn ad-menu-toggle" aria-label="Ouvrir le menu" onClick={() => setOpen((value) => !value)}>
+              <FiMenu size={22} />
+            </button>
+            <div className="ad-crumb">
+              <span>Administration</span>
+              <span>/</span>
+              <b>{current?.label ?? "Gestion"}</b>
             </div>
           </div>
-
-          <nav className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:mt-10 lg:flex-col lg:overflow-visible lg:pb-0">
-            {primaryItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap rounded-lg border border-white/10 px-4 py-3 text-sm font-medium text-aodi-cream/90 transition hover:border-aodi-gold/60 hover:bg-white/10 hover:text-white"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mt-6 hidden border-t border-white/10 pt-6 lg:block">
-            {futureItems.map((item) => (
-              <p key={item} className="rounded-lg px-4 py-3 text-sm text-aodi-cream/35" aria-disabled="true">
-                {item}
-              </p>
-            ))}
+          <div className="ad-header-right">
+            <span className="ad-avatar" aria-hidden="true">AD</span>
           </div>
-        </aside>
-
-        <section className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</section>
+        </header>
+        <main className="ad-content">{children}</main>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
-﻿import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminShell } from "@/components/admin/AdminShell";
 import type { Metadata } from "next";
+import "./admin-theme.css";
 
 export const dynamic = "force-dynamic";
 

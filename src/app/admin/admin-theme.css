@@ -1,0 +1,142 @@
+/*
+ * Theme AODI Admin V3 - ISOLE : tous les selecteurs sont prefixes `.aodi-admin`.
+ * Ce fichier n'est importe que par src/app/admin/layout.tsx et ne modifie ni tailwind.config.ts ni globals.css :
+ * les profils publics ne sont donc jamais affectes.
+ * Il re-habille les utilitaires Tailwind historiques (violet/or) utilises dans les pages admin.
+ */
+.aodi-admin {
+  --ad-nav: #142139;
+  --ad-nav-2: #1d2b44;
+  --ad-teal: #008c80;
+  --ad-teal-dark: #007367;
+  --ad-mint: #e7f6f2;
+  --ad-text: #16243a;
+  --ad-muted: #6d7b8b;
+  --ad-line: #e6eaf0;
+  --ad-canvas: #f5f7fa;
+  --ad-sidebar: 244px;
+  background: var(--ad-canvas);
+  color: var(--ad-text);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100dvh;
+}
+.aodi-admin *:focus-visible { outline: 3px solid #6ad8cc; outline-offset: 2px; }
+.aodi-admin h1, .aodi-admin h2, .aodi-admin h3, .aodi-admin .font-display {
+  font-family: inherit; letter-spacing: -0.02em; font-weight: 700;
+}
+
+.aodi-admin h1.font-display { font-size: 1.75rem; line-height: 1.25; }
+.aodi-admin header h1.font-display + p { font-size: 14px; }
+/* ---------- Coque : menu lateral + en-tete ---------- */
+.aodi-admin .ad-side { width: var(--ad-sidebar); position: fixed; inset: 0 auto 0 0; height: 100dvh; background: var(--ad-nav); color: #b8c4d7; padding: 23px 16px 14px; display: flex; flex-direction: column; z-index: 40; transition: transform .2s; }
+.aodi-admin .ad-brand { display: flex; align-items: center; gap: 11px; margin: 0 10px 22px; color: #fff; flex-shrink: 0; }
+.aodi-admin .ad-brand-mark { width: 36px; height: 36px; background: #0aa393; border-radius: 10px; display: grid; place-items: center; font-weight: 800; transform: rotate(-9deg); }
+.aodi-admin .ad-brand b { font-size: 22px; letter-spacing: -1px; font-weight: 800; }
+.aodi-admin .ad-brand b span { font-weight: 500; font-size: 17px; }
+.aodi-admin .ad-brand small { display: block; font-size: 9px; letter-spacing: 2px; font-weight: 650; color: #91a0b6; }
+.aodi-admin .ad-nav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #33475e transparent; padding-right: 3px; }
+.aodi-admin .ad-group { font-size: 10px; letter-spacing: .8px; color: #8191a8; font-weight: 700; padding: 0 12px; margin: 18px 0 6px; }
+.aodi-admin .ad-nav > div:first-child .ad-group { margin-top: 0; }
+.aodi-admin .ad-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 7px; color: #b8c4d7; font-size: 13px; font-weight: 550; margin: 2px 0; white-space: nowrap; background: transparent; border: 0; text-align: left; }
+.aodi-admin .ad-item:hover { background: #24354e; color: #fff; }
+.aodi-admin .ad-item.active { background: #0a8079; color: #fff; font-weight: 650; box-shadow: 0 5px 14px #082f3f44; }
+.aodi-admin .ad-item svg { flex-shrink: 0; }
+.aodi-admin .ad-side-bottom { flex: none; border-top: 1px solid #324057; padding-top: 10px; margin-top: 6px; }
+.aodi-admin .ad-system { display: flex; gap: 8px; padding: 6px 9px 8px; font-size: 11px; align-items: flex-start; }
+.aodi-admin .ad-dot { width: 8px; height: 8px; border-radius: 50%; background: #37c9a1; margin-top: 4px; flex: none; }
+.aodi-admin .ad-system small { display: block; color: #8291a7; font-size: 10px; }
+.aodi-admin .ad-main { margin-left: var(--ad-sidebar); min-width: 0; min-height: 100dvh; }
+.aodi-admin .ad-header { height: 66px; background: #fff; border-bottom: 1px solid var(--ad-line); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; gap: 14px; position: sticky; top: 0; z-index: 30; }
+.aodi-admin .ad-crumb { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ad-muted); white-space: nowrap; }
+.aodi-admin .ad-crumb b { color: var(--ad-text); }
+.aodi-admin .ad-header-right { display: flex; align-items: center; gap: 12px; }
+.aodi-admin .ad-iconbtn { border: 0; background: none; padding: 8px; border-radius: 8px; color: #69798d; display: inline-grid; place-items: center; }
+.aodi-admin .ad-iconbtn:hover { background: #edf2f6; }
+.aodi-admin .ad-avatar { width: 34px; height: 34px; border-radius: 50%; background: #e3f3ef; color: #007c70; border: 1px solid #bce6d8; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.aodi-admin .ad-content { padding: 28px 30px 44px; max-width: 1680px; margin: 0 auto; }
+.aodi-admin .ad-menu-toggle { display: none; }
+.aodi-admin .ad-backdrop { display: none; }
+.aodi-admin.ad-collapsed { --ad-sidebar: 72px; }
+.aodi-admin.ad-collapsed .ad-brand > div:nth-child(2), .aodi-admin.ad-collapsed .ad-group, .aodi-admin.ad-collapsed .ad-label, .aodi-admin.ad-collapsed .ad-system { display: none; }
+.aodi-admin.ad-collapsed .ad-item { justify-content: center; padding: 12px 6px; }
+.aodi-admin.ad-collapsed .ad-side { padding-left: 12px; padding-right: 12px; }
+@media (max-width: 900px) {
+  .aodi-admin .ad-side { transform: translateX(-100%); width: 244px; }
+  .aodi-admin .ad-side.open { transform: none; }
+  .aodi-admin .ad-backdrop.open { display: block; position: fixed; inset: 0; background: #0a192b66; z-index: 35; }
+  .aodi-admin .ad-main { margin-left: 0 !important; }
+  .aodi-admin .ad-menu-toggle { display: inline-grid; }
+  .aodi-admin .ad-header { padding: 0 14px; height: 60px; }
+  .aodi-admin .ad-content { padding: 18px 14px 36px; }
+  .aodi-admin .ad-collapse-btn { display: none; }
+}
+
+/* ---------- Tableau de bord ---------- */
+.aodi-admin .ad-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.aodi-admin .ad-metric, .aodi-admin .ad-panel { background: #fff; border: 1px solid var(--ad-line); border-radius: 12px; box-shadow: 0 2px 5px #23395304; min-width: 0; }
+.aodi-admin .ad-metric { padding: 17px; }
+.aodi-admin .ad-metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #647488; font-size: 13px; font-weight: 600; }
+.aodi-admin .ad-metric-icon { width: 37px; height: 37px; border-radius: 9px; display: grid; place-items: center; background: #e8f7f3; color: #008b7d; flex: none; }
+.aodi-admin .ad-metric-icon.blue { background: #ecf2ff; color: #3974c2; }
+.aodi-admin .ad-metric-icon.amber { background: #fff4df; color: #c08228; }
+.aodi-admin .ad-metric-icon.purple { background: #f2edfd; color: #7454bb; }
+.aodi-admin .ad-metric-value { font-size: 27px; font-weight: 750; letter-spacing: -.8px; margin: 10px 0 4px; white-space: nowrap; }
+.aodi-admin .ad-metric-foot { color: #8995a3; font-size: 11px; }
+.aodi-admin .ad-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.aodi-admin .ad-panel-head { padding: 18px 19px 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.aodi-admin .ad-panel-head h2 { font-size: 16px; }
+.aodi-admin .ad-panel-head p { font-size: 12px; color: var(--ad-muted); margin-top: 3px; }
+.aodi-admin .ad-link { color: var(--ad-teal); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.aodi-admin .ad-link:hover { text-decoration: underline; }
+.aodi-admin .ad-chart { padding: 4px 14px 14px; }
+.aodi-admin .ad-chart svg { width: 100%; height: auto; display: block; }
+.aodi-admin .ad-legend { display: flex; gap: 14px; justify-content: center; padding: 0 19px 14px; font-size: 11px; color: var(--ad-muted); }
+.aodi-admin .ad-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+.aodi-admin .ad-donut-wrap { display: flex; justify-content: center; padding: 6px 15px 12px; }
+.aodi-admin .ad-donut { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; position: relative; }
+.aodi-admin .ad-donut::after { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: #fff; }
+.aodi-admin .ad-donut-center { position: relative; z-index: 1; text-align: center; }
+.aodi-admin .ad-donut-center strong { display: block; font-size: 28px; letter-spacing: -1px; }
+.aodi-admin .ad-donut-center span { font-size: 11px; color: var(--ad-muted); }
+.aodi-admin .ad-rows { padding: 0 19px 16px; display: grid; gap: 9px; }
+.aodi-admin .ad-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #68778a; align-items: center; }
+.aodi-admin .ad-row b { color: var(--ad-text); }
+.aodi-admin .ad-row i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; }
+.aodi-admin .ad-list { padding: 0 19px 8px; }
+.aodi-admin .ad-list-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #eef1f4; }
+.aodi-admin .ad-list-item:first-child { border-top: 0; }
+.aodi-admin .ad-list-item strong { font-size: 13px; display: block; }
+.aodi-admin .ad-list-item small { font-size: 11px; color: var(--ad-muted); }
+.aodi-admin .ad-empty { padding: 28px 19px; text-align: center; color: var(--ad-muted); font-size: 13px; }
+@media (max-width: 1100px) { .aodi-admin .ad-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aodi-admin .ad-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .aodi-admin .ad-metrics { gap: 10px; } .aodi-admin .ad-metric-value { font-size: 22px; } }
+
+/* ---------- Re-habillage des utilitaires historiques (violet / or -> nuit / emeraude) ---------- */
+.aodi-admin .text-aodi-violet-900, .aodi-admin .text-aodi-violet-950, .aodi-admin .text-aodi-violet-800, .aodi-admin .text-aodi-violet-900\/80 { color: var(--ad-text); }
+.aodi-admin [class*="text-aodi-violet-700"] { color: var(--ad-muted); }
+.aodi-admin .hover\:text-aodi-violet-700:hover { color: var(--ad-text); }
+.aodi-admin .text-aodi-gold, .aodi-admin .text-aodi-gold-dark, .aodi-admin .hover\:text-aodi-gold-dark:hover, .aodi-admin .hover\:text-aodi-gold:hover { color: var(--ad-teal); }
+.aodi-admin .text-aodi-gold-light { color: #7fe0d4; }
+.aodi-admin .text-aodi-cream, .aodi-admin [class*="text-aodi-cream"] { color: #dbe5ef; }
+.aodi-admin .placeholder\:text-aodi-violet-300::placeholder { color: #94a1af; }
+.aodi-admin .border-aodi-violet-100, .aodi-admin .border-aodi-violet-100\/80 { border-color: var(--ad-line); }
+.aodi-admin .border-aodi-violet-200, .aodi-admin .border-aodi-violet-300 { border-color: #dce3e9; }
+.aodi-admin [class*="border-aodi-gold"], .aodi-admin .hover\:border-aodi-gold:hover, .aodi-admin .hover\:border-aodi-gold\/60:hover, .aodi-admin .focus\:border-aodi-gold:focus { border-color: var(--ad-teal); }
+.aodi-admin .focus\:ring-aodi-gold\/20:focus, .aodi-admin .ring-aodi-gold\/20 { --tw-ring-color: #008c8033; }
+.aodi-admin .bg-aodi-violet-900 { background-color: var(--ad-teal); }
+.aodi-admin .hover\:bg-aodi-violet-800:hover { background-color: var(--ad-teal-dark); }
+.aodi-admin .bg-aodi-violet-950 { background-color: var(--ad-nav); }
+.aodi-admin .bg-aodi-violet-100 { background-color: #edf0f4; }
+.aodi-admin [class*="bg-aodi-violet-950/"] { background-color: #eef2f5; }
+.aodi-admin [class*="bg-aodi-gold/"], .aodi-admin .hover\:bg-aodi-gold\/10:hover, .aodi-admin .hover\:bg-aodi-gold\/20:hover { background-color: var(--ad-mint); }
+.aodi-admin .hover\:bg-aodi-cream:hover { background-color: #f4f8f8; }
+.aodi-admin [class*="bg-[#FBF8F1]"] { background-color: #fff; border-radius: 12px; }
+.aodi-admin .shadow-card { box-shadow: 0 2px 8px #23395314; }
+.aodi-admin .from-aodi-gold-light, .aodi-admin .via-aodi-gold, .aodi-admin .to-aodi-gold-dark { --tw-gradient-from: var(--ad-teal); --tw-gradient-to: var(--ad-teal-dark); }
+
+/* Formulaires */
+.aodi-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .aodi-admin select, .aodi-admin textarea { border-radius: 8px; border-color: #dce3e9; font-size: 14px; }
+.aodi-admin input[type="checkbox"], .aodi-admin input[type="radio"] { accent-color: var(--ad-teal); }
+.aodi-admin table th { background: #f8fafc; color: #778496; }
