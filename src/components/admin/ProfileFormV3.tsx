@@ -4,7 +4,7 @@ import { useProfileImage, type AdminProfileFormData } from "@/components/admin/P
 import { IMAGE_HELP_TEXT } from "@/lib/browser-image";
 import type { ProfileSectionType, ProfileType, PublicProfile, PublicProfileSection } from "@/types/profile";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FiBriefcase, FiCamera, FiCompass, FiLink, FiPhone, FiShare2, FiUser } from "react-icons/fi";
+import { FiBriefcase, FiCamera, FiCompass, FiFileText, FiLink, FiPhone, FiShare2, FiUser } from "react-icons/fi";
 
 const PROFILE_TYPES = [
   { value: "GENERAL", label: "General" },
@@ -197,7 +197,7 @@ export function ProfileFormV3({ action, submitLabel, profile, previewBase = null
 
   return (
     <div className="ad-editor">
-      <form ref={formRef} action={action} className="ad-editor-form" onInput={onInput} onChange={onInput} onSubmit={() => setPending(true)}>
+      <form id="profile-form-v3" ref={formRef} action={action} className="ad-editor-form" onInput={onInput} onChange={onInput} onSubmit={() => setPending(true)}>
         <nav className="ad-tabs" style={{ margin: 0 }} aria-label="Sections du formulaire">
           {anchors.map(([id, label]) => <a key={id} href={`#${id}`} className="ad-tab">{label}</a>)}
         </nav>
@@ -214,7 +214,7 @@ export function ProfileFormV3({ action, submitLabel, profile, previewBase = null
                 {photoPreview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photoPreview} alt="Apercu de la photo de profil" />
-                ) : <span>Portrait du client</span>}
+                ) : <span><FiUser size={26} aria-hidden="true" />Portrait du client</span>}
               </div>
               <input ref={photo.inputRef} name="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => void photo.onChange(event)} />
               <input type="hidden" name="removeProfilePhoto" value={photo.state.removed ? "true" : "false"} />
@@ -230,7 +230,7 @@ export function ProfileFormV3({ action, submitLabel, profile, previewBase = null
                 {coverPreview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={coverPreview} alt="Apercu de la couverture" />
-                ) : <span>Motif Bogolan AODI automatique</span>}
+                ) : <span><FiFileText size={26} aria-hidden="true" />Motif Bogolan AODI automatique</span>}
               </div>
               <input ref={cover.inputRef} name="coverPhoto" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => void cover.onChange(event)} />
               <input type="hidden" name="removeCoverPhoto" value={cover.state.removed ? "true" : "false"} />
@@ -245,9 +245,9 @@ export function ProfileFormV3({ action, submitLabel, profile, previewBase = null
         </section>
 
         <Section id="identite" icon={<FiUser size={19} />} title="Informations personnelles" subtitle="Identite affichee sur la carte.">
-          <Field label="Prenom" name="firstName" defaultValue={initialFields.firstName} required />
-          <Field label="Nom" name="lastName" defaultValue={initialFields.lastName} required />
-          <Field label="Nom affiche" name="displayName" defaultValue={initialFields.displayName} required wide />
+          <Field label="Prenom" name="firstName" defaultValue={initialFields.firstName} required placeholder="Mariam" />
+          <Field label="Nom" name="lastName" defaultValue={initialFields.lastName} required placeholder="Diarra" />
+          <Field label="Nom affiche" name="displayName" defaultValue={initialFields.displayName} required wide placeholder="Mariam Diarra" />
           <div className="ad-slug">
             <b>Identifiant public (slug)</b>
             <code>{slug ? `/${slug}` : "/nom-du-client"}</code>
@@ -267,23 +267,23 @@ export function ProfileFormV3({ action, submitLabel, profile, previewBase = null
         </Section>
 
         <Section id="pro" icon={<FiBriefcase size={19} />} title="Informations professionnelles" subtitle="Ce qui valorise le client.">
-          <Field label="Profession" name="jobTitle" defaultValue={initialFields.jobTitle} />
-          <Field label="Entreprise" name="company" defaultValue={initialFields.company} />
+          <Field label="Profession" name="jobTitle" defaultValue={initialFields.jobTitle} placeholder="Developpeuse web" />
+          <Field label="Entreprise" name="company" defaultValue={initialFields.company} placeholder="Nom de l'entreprise" />
           <Field label="Presentation" name="bio" defaultValue={initialFields.bio} textarea wide placeholder="Parcours, competences, services..." />
         </Section>
 
         <Section id="contact" icon={<FiPhone size={19} />} title="Contact" subtitle="Comment les visiteurs joignent le client.">
           <Field label="Telephone" name="phone" defaultValue={initialFields.phone} type="tel" placeholder="+223 ..." />
           <Field label="WhatsApp" name="whatsapp" defaultValue={initialFields.whatsapp} type="tel" placeholder="+223 ..." />
-          <Field label="E-mail" name="email" defaultValue={initialFields.email} type="email" wide />
+          <Field label="E-mail" name="email" defaultValue={initialFields.email} type="email" wide placeholder="contact@exemple.com" />
         </Section>
 
         <Section id="reseaux" icon={<FiShare2 size={19} />} title="Reseaux sociaux" subtitle="Liens ou identifiants publics.">
-          <Field label="Instagram" name="instagram" defaultValue={initialFields.instagram} />
-          <Field label="Snapchat" name="snapchat" defaultValue={initialFields.snapchat} />
-          <Field label="TikTok" name="tiktok" defaultValue={initialFields.tiktok} />
-          <Field label="Facebook" name="facebook" defaultValue={initialFields.facebook} />
-          <Field label="LinkedIn" name="linkedin" defaultValue={initialFields.linkedin} wide />
+          <Field label="Instagram" name="instagram" defaultValue={initialFields.instagram} placeholder="@identifiant ou URL" />
+          <Field label="Snapchat" name="snapchat" defaultValue={initialFields.snapchat} placeholder="@identifiant ou URL" />
+          <Field label="TikTok" name="tiktok" defaultValue={initialFields.tiktok} placeholder="@identifiant ou URL" />
+          <Field label="Facebook" name="facebook" defaultValue={initialFields.facebook} placeholder="URL de la page" />
+          <Field label="LinkedIn" name="linkedin" defaultValue={initialFields.linkedin} wide placeholder="URL du profil" />
         </Section>
 
         <Section id="autres" icon={<FiLink size={19} />} title="Autres informations" subtitle="Site web et adresse.">

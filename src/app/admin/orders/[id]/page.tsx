@@ -116,19 +116,28 @@ export default async function OrderPage({ params }: OrderPageProps) {
       <section className="mt-5 rounded-lg border border-aodi-violet-100 bg-[#FBF8F1]/90 p-5 shadow-sm sm:p-6">
         <h2 className="font-display text-3xl font-semibold text-aodi-violet-900">Actions</h2>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
-          <form action={updateOrderStatusAction.bind(null, order.id)} className="grid gap-3 sm:grid-cols-3">
-            <select name="paymentStatus" defaultValue={order.paymentStatus} className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm">
-              {paymentStatuses.map((status) => <option key={status} value={status}>{paymentStatusLabels[status]}</option>)}
-            </select>
-            <select name="orderStatus" defaultValue={order.orderStatus} className="rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm">
-              {orderStatuses.map((status) => <option key={status} value={status}>{orderStatusLabels[status]}</option>)}
-            </select>
+          <form action={updateOrderStatusAction.bind(null, order.id)} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="block">
+              <Label>Paiement</Label>
+              <select name="paymentStatus" defaultValue={order.paymentStatus} className="w-full rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm">
+                {paymentStatuses.map((status) => <option key={status} value={status}>{paymentStatusLabels[status]}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <Label>Statut de la commande</Label>
+              <select name="orderStatus" defaultValue={order.orderStatus} className="w-full rounded-lg border border-aodi-violet-100 bg-white px-4 py-3 text-sm">
+                {orderStatuses.map((status) => <option key={status} value={status}>{orderStatusLabels[status]}</option>)}
+              </select>
+            </label>
             <button type="submit" className="rounded-lg bg-aodi-violet-900 px-5 py-3 text-sm font-semibold text-white">Mettre a jour</button>
           </form>
+          <div>
+            <Label>Etapes de livraison</Label>
           <div className="flex flex-wrap gap-3">
             <form action={markProgrammedAction.bind(null, order.id)}><button className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-3 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold" type="submit">Marquer programmee</button></form>
             <form action={markReadyAction.bind(null, order.id)}><button className="rounded-lg border border-aodi-violet-200 bg-white px-4 py-3 text-sm font-semibold text-aodi-violet-900 hover:border-aodi-gold" type="submit">Marquer comme prete</button></form>
             <form action={markDeliveredAction.bind(null, order.id)}><button className="rounded-lg bg-aodi-violet-900 px-4 py-3 text-sm font-semibold text-white" type="submit">Marquer comme livree</button></form>
+          </div>
           </div>
         </div>
       </section>

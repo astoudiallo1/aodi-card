@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 type AdminHeaderProps = {
   eyebrow?: string;
@@ -31,7 +31,7 @@ export function AdminHeader({ eyebrow = "AODI CARD", title, description, action 
           href={action.href}
           className="inline-flex items-center justify-center rounded-lg bg-aodi-violet-900 px-5 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-aodi-violet-800"
         >
-          + {action.label}
+          {action.label.startsWith("Retour") ? "\u2190 " : /^(Ajouter|Nouveau|Nouvelle|Creer|Cr\u00e9er)/i.test(action.label) ? "+ " : ""}{action.label}
         </Link>
       ) : null}
     </header>

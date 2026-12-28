@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdminAccess } from "@/lib/admin-auth";
+import { FormError } from "@/lib/form-error";
 import { prisma } from "@/lib/prisma";
 import { saveProfilePhoto } from "@/lib/profile-photo-storage";
 import { generateUniqueProfileSlug } from "@/lib/slug";
@@ -21,16 +22,28 @@ function requiredString(formData: FormData, key: string, label: string): string 
   return value;
 }
 
+const MAX_QUANTITY = 10_000;
+const MAX_AMOUNT = 2_000_000_000;
+
 function positiveInt(formData: FormData, key: string, label: string): number {
   const value = Number(formData.get(key));
-  if (!Number.isInteger(value) || value < 1) throw new Error(`${label} doit etre superieur a zero.`);
+  if (!Number.isInteger(value) || value < 1) throw new FormError(`${label} doit etre superieur a zero.`);
+  if (value > MAX_QUANTITY) throw new FormError(`${label} ne peut pas depasser ${MAX_QUANTITY}.`);
   return value;
 }
 
 function moneyInt(formData: FormData, key: string, label: string): number {
   const value = Number(formData.get(key));
-  if (!Number.isInteger(value) || value < 0) throw new Error(`${label} doit etre un montant valide.`);
+  if (!Number.isInteger(value) || value < 0) throw new FormError(`${label} doit etre un montant valide.`);
+  if (value > MAX_AMOUNT) throw new FormError(`${label} ne peut pas depasser ${MAX_AMOUNT}.`);
   return value;
+}
+
+/** Montant total d'une commande : la colonne PostgreSQL est un INT4, un depassement ne doit pas provoquer une erreur 500. */
+function orderTotal(quantity: number, unitPrice: number): number {
+  const total = quantity * unitPrice;
+  if (total > MAX_AMOUNT) throw new FormError("Le montant total de la commande est trop eleve.");
+  return total;
 }
 
 function enumValue<T extends string>(formData: FormData, key: string, allowed: readonly T[], fallback: T): T {
@@ -102,7 +115,7 @@ export async function createOrderAction(formData: FormData) {
       companyName: optionalString(formData, "companyName"),
       quantity,
       unitPrice,
-      totalAmount: quantity * unitPrice,
+      totalAmount: orderTotal(quantity, unitPrice),
       notes: optionalString(formData, "notes"),
     },
     select: { id: true, orderNumber: true },
@@ -127,7 +140,7 @@ export async function updateOrderAction(orderId: string, formData: FormData) {
       companyName: optionalString(formData, "companyName"),
       quantity,
       unitPrice,
-      totalAmount: quantity * unitPrice,
+      totalAmount: orderTotal(quantity, unitPrice),
       notes: optionalString(formData, "notes"),
     },
   });

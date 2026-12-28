@@ -50,6 +50,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     withoutWhatsapp,
     products,
     services,
+    latestCards,
   ] = await Promise.all([
     prisma.profile.count(),
     prisma.profile.count({ where: { isActive: true } }),
@@ -67,6 +68,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     prisma.profile.count({ where: { whatsapp: null } }),
     prisma.product.count(),
     prisma.service.count(),
+    prisma.card.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { profile: { select: { displayName: true, slug: true } }, order: { select: { orderNumber: true } } } }),
   ]);
 
   const months = lastMonths(monthCount);
@@ -180,7 +182,34 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </article>
       </section>
 
-      <section className="ad-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+      <section className="ad-grid wide-left">
+        <article className="ad-panel">
+          <div className="ad-panel-head">
+            <div>
+              <h2>Cartes recentes</h2>
+              <p>Les dernieres cartes enregistrees</p>
+            </div>
+            <Link href="/admin/cards" className="ad-link">Voir toutes les cartes</Link>
+          </div>
+          {latestCards.length > 0 ? (
+            <div className="ad-table-wrap">
+              <table className="ad-table">
+                <thead><tr><th>Carte</th><th>Profil</th><th>Commande</th><th>Statut</th></tr></thead>
+                <tbody>
+                  {latestCards.map((card) => (
+                    <tr key={card.id}>
+                      <td><Link href={`/admin/cards/${card.id}`} style={{ fontWeight: 650 }}>{card.cardNumber}</Link></td>
+                      <td>{card.profile ? card.profile.displayName : "-"}</td>
+                      <td>{card.order?.orderNumber ?? "-"}</td>
+                      <td><span className="ad-tag">{cardStatusLabels[card.status]}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p className="ad-empty">Aucune carte pour le moment.</p>}
+        </article>
+
         <article className="ad-panel">
           <div className="ad-panel-head">
             <h2>Commandes recentes</h2>
@@ -201,7 +230,9 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             )) : <p className="ad-empty">Aucune commande pour le moment.</p>}
           </div>
         </article>
+      </section>
 
+      <section className="ad-grid wide-left">
         <article className="ad-panel">
           <div className="ad-panel-head">
             <h2>Profils recents</h2>

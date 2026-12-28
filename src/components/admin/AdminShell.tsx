@@ -58,7 +58,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className={`aodi-admin${collapsed ? " ad-collapsed" : ""}`}>
       <aside className={`ad-side${open ? " open" : ""}`} aria-label="Navigation de l'administration">
         <div className="ad-brand">
-          <span className="ad-brand-mark">A</span>
+          <span className="ad-brand-mark" aria-hidden="true"><i /><i /><i /></span>
           <div>
             <b>AODI<span> CARD</span></b>
             <small>ADMINISTRATION</small>
