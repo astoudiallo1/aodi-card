@@ -27,6 +27,15 @@ function run(command, args) {
   }
 }
 
+// Garde-fou PREVIEW : une prevision ne doit jamais tourner sur la base de production.
+// Le build s'arrete tant que AODI_PREVIEW_DB_ISOLATED=yes n'est pas defini (scope Preview uniquement), ce qui
+// confirme que DATABASE_URL de Preview pointe vers une base Neon de test et AODI_ADMIN_PASSWORD vers un mot de
+// passe de test.
+if (vercelEnv === "preview" && process.env.AODI_PREVIEW_DB_ISOLATED !== "yes") {
+  console.error("[vercel-build] PREVIEW bloquee : definissez AODI_PREVIEW_DB_ISOLATED=yes (scope Preview seulement) APRES avoir configure DATABASE_URL (base Neon de TEST) et AODI_ADMIN_PASSWORD (mot de passe de test) pour Preview. Aucune migration ni build n'a ete lance.");
+  process.exit(1);
+}
+
 if (shouldMigrate) {
   console.log("[vercel-build] VERCEL_ENV=production : application des migrations Prisma en attente avant le build.");
   run("npx", ["prisma", "migrate", "deploy"]);
