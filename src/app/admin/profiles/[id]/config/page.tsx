@@ -19,7 +19,7 @@ const MODULES: ModuleDefinition[] = [
   { type: "EVENTS", label: "Evenements", description: "Dates publiques generiques.", defaultOrder: 50 },
   { type: "SERVICES", label: "Services", description: "Cartes services existantes.", defaultOrder: 60 },
   { type: "PROJECTS", label: "Projets", description: "Realisations et portfolios.", defaultOrder: 70 },
-  { type: "VIDEOS", label: "Videos", description: "Chaine YouTube du profil : dernieres videos du metier (realisations, demos, interviews...).", defaultOrder: 75 },
+  { type: "VIDEOS", label: "Videos", description: "Videos YouTube ou TikTok du profil : chaine automatique ou videos choisies (realisations, demos, interviews...).", defaultOrder: 75 },
   { type: "ARTISTS", label: "Artistes accompagnes", description: "Artistes suivis par un producteur, manager, label ou agence, avec leur propre chaine YouTube.", defaultOrder: 78 },
   { type: "PRODUCTS", label: "Boutique", description: "Preview de 2 a 4 produits.", defaultOrder: 80 },
   { type: "GALLERY", label: "Galerie", description: "Apercu visuel horizontal.", defaultOrder: 90 },

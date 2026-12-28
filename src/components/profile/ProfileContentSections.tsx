@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ProfileSectionType, ProfileType, PublicCustomLink, PublicGalleryItem, PublicManagedArtist, PublicMusicTrack, PublicProduct, PublicYouTubeChannel, PublicYouTubeVideo, PublicProfileEvent, PublicProfileSection, PublicProject, PublicService } from "@/types/profile";
 import { FaApple, FaExternalLinkAlt, FaGithub, FaImages, FaMusic, FaPlay, FaStore, FaTools, FaUser } from "react-icons/fa";
-import { FaSpotify, FaYoutube } from "react-icons/fa6";
+import { FaSpotify, FaTiktok, FaYoutube } from "react-icons/fa6";
 import { formatProductPrice as money, productOrderHref } from "@/lib/product-order";
 
 // Section VIDEOS generique : le vocabulaire suit le metier, le moteur et la mise en page sont communs.
@@ -189,7 +189,7 @@ function YouTubeChannelLink({ channel, label = "Voir toute la chaine" }: { chann
   return (
     <div className="flex justify-center px-4 sm:px-7">
       <a href={channel.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-aodi-violet-950 px-6 py-3 text-sm font-extrabold text-aodi-violet-950 transition hover:bg-aodi-violet-950 hover:text-white">
-        <FaYoutube className="h-4 w-4" /> {label}
+        {channel.url.includes("tiktok.com") ? <FaTiktok className="h-4 w-4" /> : <FaYoutube className="h-4 w-4" />} {label}
       </a>
     </div>
   );
@@ -286,14 +286,18 @@ function VideoCard({ video }: { video: PublicYouTubeVideo }) {
     <article className="w-[70vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-lg border border-black/5 bg-white shadow-[0_12px_26px_rgba(24,18,10,0.08)] md:w-auto md:max-w-none">
       <a href={video.url} target="_blank" rel="noopener noreferrer" className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-aodi-gold">
         <div className="relative aspect-video overflow-hidden bg-aodi-violet-950">
-          <img src={video.thumbnail} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          {video.thumbnail ? (
+            <img src={video.thumbnail} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          ) : (
+            <span aria-hidden className="flex h-full w-full items-center justify-center bg-gradient-to-br from-aodi-violet-950 via-aodi-violet-900 to-black text-white/90"><FaTiktok className="h-10 w-10" /></span>
+          )}
           <span aria-hidden className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[0.65rem] font-extrabold uppercase tracking-wide text-white backdrop-blur"><FaPlay className="h-2.5 w-2.5" /> Lire</span>
         </div>
         <div className="p-3 md:p-4">
           <h3 className="line-clamp-2 min-h-[2.4rem] text-[0.82rem] font-extrabold leading-snug text-aodi-violet-950 md:text-sm">{video.title || "Voir la video"}</h3>
           <div className="mt-2 flex items-center justify-between gap-2 text-[0.68rem] font-semibold text-aodi-violet-700/65 md:text-xs">
             {date ? <time dateTime={video.publishedAt}>{date}</time> : <span />}
-            <span className="inline-flex items-center gap-1 text-aodi-gold-dark"><FaYoutube className="h-3.5 w-3.5" /> YouTube</span>
+            <span className="inline-flex items-center gap-1 text-aodi-gold-dark">{video.platform === "tiktok" ? <><FaTiktok className="h-3.5 w-3.5" /> TikTok</> : <><FaYoutube className="h-3.5 w-3.5" /> YouTube</>}</span>
           </div>
         </div>
       </a>
@@ -309,12 +313,12 @@ function VideoSection({ videos, channel, title, profileType }: { videos: PublicY
     <section id="videos" className="space-y-4 scroll-mt-24">
       <div>
         <p className="px-4 text-[0.66rem] font-bold uppercase tracking-[0.22em] text-aodi-gold-dark sm:px-7">{copy.eyebrow}</p>
-        <div className="mt-1"><SectionTitle title={sectionLabel("VIDEOS", profileType, title)} actionHref={channel?.url} actionLabel="Voir la chaine" /></div>
+        <div className="mt-1"><SectionTitle title={sectionLabel("VIDEOS", profileType, title)} actionHref={channel?.url} actionLabel={channel?.url.includes("tiktok.com") ? "Voir sur TikTok" : "Voir la chaine"} /></div>
       </div>
       <div className={`${SCROLLER} md:grid-cols-3`}>
         {videos.slice(0, 6).map((video) => <VideoCard key={video.videoId} video={video} />)}
       </div>
-      {channel ? <YouTubeChannelLink channel={channel} label="Voir toute la chaine" /> : null}
+      {channel ? <YouTubeChannelLink channel={channel} label={channel.url.includes("tiktok.com") ? "Voir le compte TikTok" : "Voir toute la chaine"} /> : null}
     </section>
   );
 }

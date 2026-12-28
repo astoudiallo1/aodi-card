@@ -97,6 +97,8 @@ export type PublicYouTubeVideo = {
   thumbnail: string;
   publishedAt: string;
   url: string;
+  // Absent = YouTube (flux automatique historique). TikTok n'existe que via la selection manuelle.
+  platform?: "youtube" | "tiktok";
 };
 
 export type PublicYouTubeChannel = {

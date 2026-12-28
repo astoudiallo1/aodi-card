@@ -1,5 +1,6 @@
 import { hasManagedArtistChannel, managedArtistChannelConfig, type ManagedArtistChannelColumns } from "@/lib/managed-artists";
 import { prisma } from "@/lib/prisma";
+import { readVideoSourceConfig, resolveManualVideos } from "@/lib/video-sources";
 import { getYouTubeFeed, parseYouTubeVideoId, readYouTubeChannelConfig, youtubeVideoFromId } from "@/lib/youtube";
 import type {
   ProfileLookup,
@@ -261,6 +262,19 @@ async function getYouTubeModule(profileType: ProfileType, configuredSections: Pu
 async function getVideosModule(configuredSections: PublicProfileSection[]): Promise<Pick<ProfileModules, "videos" | "videoChannel">> {
   const videoSection = configuredSections.find((section) => section.type === "VIDEOS" && section.enabled);
   const config = readYouTubeChannelConfig(videoSection?.config ?? null);
+
+  // Selection manuelle (YouTube et/ou TikTok) : seulement si l'admin l'a choisie. Sans cette configuration,
+  // le chemin ci-dessous (chaine YouTube automatique) est strictement celui d'avant.
+  const source = readVideoSourceConfig(videoSection?.config ?? null);
+  if (source.videoMode === "manual") {
+    const videos = await resolveManualVideos(source.manualVideos);
+    const channelUrl = source.videoSource === "tiktok" ? source.tiktokAccountUrl : config.youtubeChannelUrl;
+    return {
+      videos,
+      videoChannel: channelUrl && videos.length > 0 ? { url: channelUrl, title: source.videoSource === "tiktok" ? source.tiktokAccountTitle : config.youtubeChannelTitle, handle: source.videoSource === "tiktok" ? null : config.youtubeHandle } : null,
+    };
+  }
+
   if (!config.youtubeChannelUrl) return { videos: [], videoChannel: null };
 
   const feed = await getYouTubeFeed(config);

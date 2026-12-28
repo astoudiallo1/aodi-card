@@ -25,6 +25,7 @@ type YouTubeChannelPanelProps = {
   messageOverrides?: Partial<Record<YouTubeSaveStatus, string>>;
   unavailableHint?: string;
   className?: string;
+  showSync?: boolean;
 };
 
 function YouTubeSyncStatus({ config, feed, unavailableHint }: { config: YouTubeChannelConfig; feed: YouTubeFeed | null; unavailableHint: string }) {
@@ -66,6 +67,7 @@ export function YouTubeChannelPanel({
   messageOverrides,
   unavailableHint = "Le profil public affiche le contenu de repli en attendant.",
   className = "mt-6",
+  showSync = true,
 }: YouTubeChannelPanelProps) {
   const message = isYouTubeSaveStatus(status) ? { tone: youtubeStatusMessages[status].tone, text: messageOverrides?.[status] ?? youtubeStatusMessages[status].text } : null;
   const channelTitle = feed?.channel.title ?? config.youtubeChannelTitle;
@@ -105,7 +107,7 @@ export function YouTubeChannelPanel({
               </form>
             </div>
           </div>
-          <YouTubeSyncStatus config={config} feed={feed} unavailableHint={unavailableHint} />
+          {showSync ? <YouTubeSyncStatus config={config} feed={feed} unavailableHint={unavailableHint} /> : null}
         </div>
       ) : null}
     </section>
