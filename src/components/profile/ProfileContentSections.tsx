@@ -71,7 +71,7 @@ function ProductSection({ products, title, slug, profileType, whatsapp }: { prod
     <section id="boutique" className="space-y-4 scroll-mt-24">
       <SectionTitle title={sectionLabel("PRODUCTS", profileType, title)} actionHref={`/${slug}/boutique`} actionLabel="Voir toute la boutique" />
       <div className={`${COMPACT_GRID} md:grid-cols-3 lg:grid-cols-4`}>
-        {products.slice(0, 4).map((product) => {
+        {products.map((product) => {
           const href = productOrderHref(product, whatsapp);
           return (
             <article key={product.id} className="flex flex-col overflow-hidden rounded-lg border border-black/5 bg-white shadow-[0_14px_30px_rgba(24,18,10,0.09)]">

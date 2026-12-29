@@ -159,7 +159,7 @@ async function getProducts(profileId: string): Promise<PublicProduct[]> {
     FROM "Product"
     WHERE "profileId" = ${profileId} AND "isVisible" = true AND "isActive" = true
     ORDER BY "isFeatured" DESC, "displayOrder" ASC, "createdAt" DESC
-    LIMIT 4
+    LIMIT 60
   `;
 }
 
